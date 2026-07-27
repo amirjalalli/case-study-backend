@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Transmission {
+  MANUAL
+  AUTOMATIC
+}
+
+enum FuelType {
+  GASOLINE
+  HYBRID
+}
+
+enum BodyStatus {
+  CLEAN
+  MINOR_PAINT
+  PAINTED
+  ACCIDENTED
+}
+
+enum SellerType {
+  PERSONAL
+  DEALER
+}
+
+model CarModel {
+  id                     String    @id @default(cuid())
+  brand                  String
+  name                   String
+  slug                   String    @unique
+  category               String
+  transmissionOptions    Json
+  fuelType               FuelType
+  maintenanceScore       Int
+  resaleScore            Int
+  reliabilityScore       Int
+  comfortScore           Int
+  performanceScore       Int
+  partsAvailabilityScore Int
+  advantages             Json
+  disadvantages          Json
+  listings               Listing[]
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
+
+model Listing {
+  id             String       @id @default(cuid())
+  title          String
+  slug           String       @unique
+  carModelId     String
+  carModel       CarModel     @relation(fields: [carModelId], references: [id])
+  productionYear Int
+  price          BigInt
+  mileage        Int
+  city           String
+  district       String
+  transmission   Transmission
+  fuelType       FuelType
+  bodyStatus     BodyStatus
+  sellerType     SellerType
+  description    String
+  imageUrl       String
+  isActive       Boolean      @default(true)
+  publishedAt    DateTime
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([isActive, publishedAt])
+  @@index([price])
+  @@index([city])
+}
