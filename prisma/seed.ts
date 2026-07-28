@@ -1,4 +1,4 @@
-import { BodyStatus, FuelType, PrismaClient, SellerType, Transmission } from "@prisma/client";
+const { BodyStatus, FuelType, PrismaClient, SellerType, Transmission } = require("@prisma/client");
 
 const prisma = new PrismaClient();
 

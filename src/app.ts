@@ -1,20 +1,20 @@
-import cors from "cors";
-import express from "express";
-import helmet from "helmet";
-import { env } from "./config/env.js";
-import { errorHandler } from "./middlewares/error-handler.js";
-import { notFound } from "./middlewares/not-found.js";
-import { carModelsRouter } from "./modules/car-models/car-models.routes.js";
-import { healthRouter } from "./modules/health/health.routes.js";
-import { listingsRouter } from "./modules/listings/listings.routes.js";
-import { recommendationsRouter } from "./modules/recommendations/recommendations.routes.js";
+const cors = require("cors");
+const express = require("express");
+const helmet = require("helmet");
+const { env } = require("./config/env");
+const { errorHandler } = require("./middlewares/error-handler");
+const { notFound } = require("./middlewares/not-found");
+const { carModelsRouter } = require("./modules/car-models/car-models.routes");
+const { healthRouter } = require("./modules/health/health.routes");
+const { listingsRouter } = require("./modules/listings/listings.routes");
+const { recommendationsRouter } = require("./modules/recommendations/recommendations.routes");
 
 const app = express();
 
 app.use(helmet());
 app.use(
   cors({
-    origin(origin, callback) {
+    origin(origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) {
       if (!origin || env.FRONTEND_ORIGINS.includes(origin)) {
         callback(null, true);
         return;
@@ -34,4 +34,4 @@ app.use("/api/v1/recommendations", recommendationsRouter);
 app.use(notFound);
 app.use(errorHandler);
 
-export default app;
+module.exports = app;

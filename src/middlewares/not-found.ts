@@ -1,6 +1,7 @@
-import type { RequestHandler } from "express";
-import { fail } from "../shared/api-response.js";
+const { fail } = require("../shared/api-response");
 
-export const notFound: RequestHandler = (_req, res) => {
+const notFound = (_req: any, res: any) => {
   return fail(res, 404, "NOT_FOUND", "مسیر مورد نظر پیدا نشد.");
 };
+
+exports.notFound = notFound;

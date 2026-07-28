@@ -1,8 +1,10 @@
-import { Router } from "express";
-import { ok } from "../../shared/api-response.js";
+const { Router } = require("express");
+const { ok } = require("../../shared/api-response");
 
-export const healthRouter = Router();
+const healthRouter = Router();
 
-healthRouter.get("/", (_req, res) => {
+healthRouter.get("/", (_req: any, res: any) => {
   return ok(res, { status: "ok" }, { service: "car-budget-api" });
 });
+
+exports.healthRouter = healthRouter;
