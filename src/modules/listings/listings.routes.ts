@@ -1,11 +1,11 @@
-import { Router } from "express";
-import { ok, fail } from "../../shared/api-response.js";
-import { getListingBySlug, getListingFilters, getListings } from "./listings.service.js";
-import { listListingsSchema } from "./listings.schemas.js";
+const { Router } = require("express");
+const { ok, fail } = require("../../shared/api-response");
+const { getListingBySlug, getListingFilters, getListings } = require("./listings.service");
+const { listListingsSchema } = require("./listings.schemas");
 
-export const listingsRouter = Router();
+const listingsRouter = Router();
 
-listingsRouter.get("/", async (req, res, next) => {
+listingsRouter.get("/", async (req: any, res: any, next: any) => {
   try {
     const query = listListingsSchema.parse(req.query);
     const result = await getListings(query);
@@ -20,7 +20,7 @@ listingsRouter.get("/", async (req, res, next) => {
   }
 });
 
-listingsRouter.get("/filters", async (_req, res, next) => {
+listingsRouter.get("/filters", async (_req: any, res: any, next: any) => {
   try {
     return ok(res, await getListingFilters());
   } catch (error) {
@@ -28,7 +28,7 @@ listingsRouter.get("/filters", async (_req, res, next) => {
   }
 });
 
-listingsRouter.get("/:slug", async (req, res, next) => {
+listingsRouter.get("/:slug", async (req: any, res: any, next: any) => {
   try {
     const listing = await getListingBySlug(req.params.slug);
     if (!listing) return fail(res, 404, "LISTING_NOT_FOUND", "آگهی مورد نظر پیدا نشد.");
@@ -37,3 +37,5 @@ listingsRouter.get("/:slug", async (req, res, next) => {
     return next(error);
   }
 });
+
+exports.listingsRouter = listingsRouter;

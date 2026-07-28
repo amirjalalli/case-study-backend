@@ -1,139 +1,140 @@
-import request from "supertest";
-import { describe, expect, it, vi } from "vitest";
-import { BudgetParseError, parseBudgetFromText } from "../src/modules/recommendations/budget-parser.js";
+const request = require("supertest");
+const { BudgetParseError, parseBudgetFromText } = require("../src/modules/recommendations/budget-parser.ts");
 
-const { mockListings } = vi.hoisted(() => {
-  const carModels = [
-    {
-      id: "model-1",
-      brand: "تویوتا",
-      name: "کرولا",
-      slug: "toyota-corolla",
-      category: "سدان",
-      transmissionOptions: ["AUTOMATIC"],
-      fuelType: "GASOLINE",
-      maintenanceScore: 9,
-      resaleScore: 9,
-      reliabilityScore: 9,
-      comfortScore: 8,
-      performanceScore: 6,
-      partsAvailabilityScore: 7,
-      advantages: ["دوام بالا"],
-      disadvantages: ["قیمت بالا"],
-      createdAt: new Date(),
-      updatedAt: new Date()
-    },
-    {
-      id: "model-2",
-      brand: "کیا",
-      name: "سراتو",
-      slug: "kia-cerato",
-      category: "سدان",
-      transmissionOptions: ["AUTOMATIC"],
-      fuelType: "GASOLINE",
-      maintenanceScore: 7,
-      resaleScore: 8,
-      reliabilityScore: 8,
-      comfortScore: 7,
-      performanceScore: 7,
-      partsAvailabilityScore: 7,
-      advantages: ["بازار مناسب"],
-      disadvantages: ["قطعات گران"],
-      createdAt: new Date(),
-      updatedAt: new Date()
-    },
-    {
-      id: "model-3",
-      brand: "مزدا",
-      name: "مزدا 3",
-      slug: "mazda-3",
-      category: "سدان",
-      transmissionOptions: ["AUTOMATIC"],
-      fuelType: "GASOLINE",
-      maintenanceScore: 7,
-      resaleScore: 8,
-      reliabilityScore: 8,
-      comfortScore: 7,
-      performanceScore: 8,
-      partsAvailabilityScore: 7,
-      advantages: ["هندلینگ خوب"],
-      disadvantages: ["فضای عقب محدود"],
-      createdAt: new Date(),
-      updatedAt: new Date()
-    },
-    {
-      id: "model-4",
-      brand: "هایما",
-      name: "S7",
-      slug: "haima-s7",
-      category: "کراس‌اوور",
-      transmissionOptions: ["AUTOMATIC"],
-      fuelType: "GASOLINE",
-      maintenanceScore: 5,
-      resaleScore: 7,
-      reliabilityScore: 6,
-      comfortScore: 8,
-      performanceScore: 7,
-      partsAvailabilityScore: 7,
-      advantages: ["کابین جادار"],
-      disadvantages: ["مصرف بالا"],
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }
-  ];
+const carModels = [
+  {
+    id: "model-1",
+    brand: "تویوتا",
+    name: "کرولا",
+    slug: "toyota-corolla",
+    category: "سدان",
+    transmissionOptions: ["AUTOMATIC"],
+    fuelType: "GASOLINE",
+    maintenanceScore: 9,
+    resaleScore: 9,
+    reliabilityScore: 9,
+    comfortScore: 8,
+    performanceScore: 6,
+    partsAvailabilityScore: 7,
+    advantages: ["دوام بالا"],
+    disadvantages: ["قیمت بالا"],
+    createdAt: new Date(),
+    updatedAt: new Date()
+  },
+  {
+    id: "model-2",
+    brand: "کیا",
+    name: "سراتو",
+    slug: "kia-cerato",
+    category: "سدان",
+    transmissionOptions: ["AUTOMATIC"],
+    fuelType: "GASOLINE",
+    maintenanceScore: 7,
+    resaleScore: 8,
+    reliabilityScore: 8,
+    comfortScore: 7,
+    performanceScore: 7,
+    partsAvailabilityScore: 7,
+    advantages: ["بازار مناسب"],
+    disadvantages: ["قطعات گران"],
+    createdAt: new Date(),
+    updatedAt: new Date()
+  },
+  {
+    id: "model-3",
+    brand: "مزدا",
+    name: "مزدا 3",
+    slug: "mazda-3",
+    category: "سدان",
+    transmissionOptions: ["AUTOMATIC"],
+    fuelType: "GASOLINE",
+    maintenanceScore: 7,
+    resaleScore: 8,
+    reliabilityScore: 8,
+    comfortScore: 7,
+    performanceScore: 8,
+    partsAvailabilityScore: 7,
+    advantages: ["هندلینگ خوب"],
+    disadvantages: ["فضای عقب محدود"],
+    createdAt: new Date(),
+    updatedAt: new Date()
+  },
+  {
+    id: "model-4",
+    brand: "هایما",
+    name: "S7",
+    slug: "haima-s7",
+    category: "کراس‌اوور",
+    transmissionOptions: ["AUTOMATIC"],
+    fuelType: "GASOLINE",
+    maintenanceScore: 5,
+    resaleScore: 7,
+    reliabilityScore: 6,
+    comfortScore: 8,
+    performanceScore: 7,
+    partsAvailabilityScore: 7,
+    advantages: ["کابین جادار"],
+    disadvantages: ["مصرف بالا"],
+    createdAt: new Date(),
+    updatedAt: new Date()
+  }
+];
 
-  const listings = carModels.flatMap((carModel, modelIndex) =>
-    Array.from({ length: 4 }, (_, index) => ({
-      id: `${carModel.id}-listing-${index + 1}`,
-      title: `${carModel.name} آگهی ${index + 1}`,
-      slug: `${carModel.slug}-${index + 1}`,
-      carModelId: carModel.id,
-      carModel,
-      productionYear: 1398 + index,
-      price: BigInt(1_800_000_000 + modelIndex * 250_000_000 + index * 50_000_000),
-      mileage: 20_000 + index * 5000,
-      city: "تهران",
-      district: "مرکز",
-      transmission: "AUTOMATIC",
-      fuelType: "GASOLINE",
-      bodyStatus: "CLEAN",
-      sellerType: "PERSONAL",
-      description: "داده نمایشی",
-      imageUrl: "https://example.com/car.jpg",
-      isActive: true,
-      publishedAt: new Date(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }))
-  );
+const mockListings = carModels.flatMap((carModel, modelIndex) =>
+  Array.from({ length: 4 }, (_, index) => ({
+    id: `${carModel.id}-listing-${index + 1}`,
+    title: `${carModel.name} آگهی ${index + 1}`,
+    slug: `${carModel.slug}-${index + 1}`,
+    carModelId: carModel.id,
+    carModel,
+    productionYear: 1398 + index,
+    price: BigInt(1_800_000_000 + modelIndex * 250_000_000 + index * 50_000_000),
+    mileage: 20_000 + index * 5000,
+    city: "تهران",
+    district: "مرکز",
+    transmission: "AUTOMATIC",
+    fuelType: "GASOLINE",
+    bodyStatus: "CLEAN",
+    sellerType: "PERSONAL",
+    description: "داده نمایشی",
+    imageUrl: "https://example.com/car.jpg",
+    isActive: true,
+    publishedAt: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date()
+  }))
+);
 
-  listings.push({
-    ...listings[0],
-    id: "expensive-listing",
-    slug: "expensive-listing",
-    price: 4_500_000_000n
-  });
-
-  return { mockListings: listings };
+mockListings.push({
+  ...mockListings[0],
+  id: "expensive-listing",
+  slug: "expensive-listing",
+  price: 4_500_000_000n
 });
 
-vi.mock("../src/lib/prisma.js", () => ({
-  prisma: {
-    listing: {
-      findMany: vi.fn(({ where = {} } = {}) => {
-        const budget = where.price?.lte;
-        return Promise.resolve(
-          mockListings
-            .filter((item) => item.isActive)
-            .filter((item) => (budget ? item.price <= budget : true))
-            .sort((a, b) => Number(b.price - a.price) || a.mileage - b.mileage)
-        );
-      })
+const prismaModulePath = require.resolve("../src/lib/prisma.ts");
+(require.cache as any)[prismaModulePath] = {
+  id: prismaModulePath,
+  filename: prismaModulePath,
+  loaded: true,
+  exports: {
+    prisma: {
+      listing: {
+        findMany: vi.fn(({ where = {} } = {}) => {
+          const budget = where.price?.lte;
+          return Promise.resolve(
+            mockListings
+              .filter((item) => item.isActive)
+              .filter((item) => (budget ? item.price <= budget : true))
+              .sort((a, b) => Number(b.price - a.price) || a.mileage - b.mileage)
+          );
+        })
+      }
     }
   }
-}));
+};
 
-import app from "../src/app.js";
+const app = require("../src/app.ts");
 
 describe("parseBudgetFromText", () => {
   it("۳ میلیارد", () => {

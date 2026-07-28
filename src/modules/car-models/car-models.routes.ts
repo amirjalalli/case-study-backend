@@ -1,10 +1,10 @@
-import { Router } from "express";
-import { prisma } from "../../lib/prisma.js";
-import { ok } from "../../shared/api-response.js";
+const { Router } = require("express");
+const { prisma } = require("../../lib/prisma");
+const { ok } = require("../../shared/api-response");
 
-export const carModelsRouter = Router();
+const carModelsRouter = Router();
 
-carModelsRouter.get("/", async (_req, res, next) => {
+carModelsRouter.get("/", async (_req: any, res: any, next: any) => {
   try {
     const models = await prisma.carModel.findMany({ orderBy: [{ brand: "asc" }, { name: "asc" }] });
     return ok(res, models);
@@ -12,3 +12,5 @@ carModelsRouter.get("/", async (_req, res, next) => {
     return next(error);
   }
 });
+
+exports.carModelsRouter = carModelsRouter;

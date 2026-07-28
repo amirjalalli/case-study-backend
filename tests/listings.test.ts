@@ -1,85 +1,84 @@
-import request from "supertest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+const request = require("supertest");
 
-const { mockListings, mockCarModels } = vi.hoisted(() => {
-  const carModels = Array.from({ length: 12 }, (_, index) => ({
-    id: `model-${index + 1}`,
-    brand: ["ایران‌خودرو", "کرمان موتور", "مدیران خودرو", "تویوتا"][index % 4],
-    name: `مدل ${index + 1}`,
-    slug: `model-${index + 1}`,
-    category: "سدان",
-    transmissionOptions: ["MANUAL", "AUTOMATIC"],
+const mockCarModels = Array.from({ length: 12 }, (_, index) => ({
+  id: `model-${index + 1}`,
+  brand: ["ایران‌خودرو", "کرمان موتور", "مدیران خودرو", "تویوتا"][index % 4],
+  name: `مدل ${index + 1}`,
+  slug: `model-${index + 1}`,
+  category: "سدان",
+  transmissionOptions: ["MANUAL", "AUTOMATIC"],
+  fuelType: "GASOLINE",
+  maintenanceScore: 7,
+  resaleScore: 7,
+  reliabilityScore: 7,
+  comfortScore: 7,
+  performanceScore: 7,
+  partsAvailabilityScore: 7,
+  advantages: ["مزیت نمایشی"],
+  disadvantages: ["عیب نمایشی"],
+  createdAt: new Date(),
+  updatedAt: new Date()
+}));
+
+const mockListings = Array.from({ length: 100 }, (_, index) => {
+  const carModel = mockCarModels[index % mockCarModels.length];
+  return {
+    id: `listing-${index + 1}`,
+    title: `${carModel.name} آگهی ${index + 1}`,
+    slug: `listing-${index + 1}`,
+    carModelId: carModel.id,
+    carModel,
+    productionYear: 1395 + (index % 10),
+    price: BigInt(500_000_000 + index * 10_000_000),
+    mileage: 10_000 + index * 1000,
+    city: index % 2 === 0 ? "تهران" : "اصفهان",
+    district: "مرکز",
+    transmission: index % 2 === 0 ? "AUTOMATIC" : "MANUAL",
     fuelType: "GASOLINE",
-    maintenanceScore: 7,
-    resaleScore: 7,
-    reliabilityScore: 7,
-    comfortScore: 7,
-    performanceScore: 7,
-    partsAvailabilityScore: 7,
-    advantages: ["مزیت نمایشی"],
-    disadvantages: ["عیب نمایشی"],
+    bodyStatus: index % 2 === 0 ? "CLEAN" : "PAINTED",
+    sellerType: "PERSONAL",
+    description: "داده نمایشی",
+    imageUrl: "https://example.com/car.jpg",
+    isActive: true,
+    publishedAt: new Date(Date.now() - index * 1000),
     createdAt: new Date(),
     updatedAt: new Date()
-  }));
-
-  const listings = Array.from({ length: 100 }, (_, index) => {
-    const carModel = carModels[index % carModels.length];
-    return {
-      id: `listing-${index + 1}`,
-      title: `${carModel.name} آگهی ${index + 1}`,
-      slug: `listing-${index + 1}`,
-      carModelId: carModel.id,
-      carModel,
-      productionYear: 1395 + (index % 10),
-      price: BigInt(500_000_000 + index * 10_000_000),
-      mileage: 10_000 + index * 1000,
-      city: index % 2 === 0 ? "تهران" : "اصفهان",
-      district: "مرکز",
-      transmission: index % 2 === 0 ? "AUTOMATIC" : "MANUAL",
-      fuelType: "GASOLINE",
-      bodyStatus: index % 2 === 0 ? "CLEAN" : "PAINTED",
-      sellerType: "PERSONAL",
-      description: "داده نمایشی",
-      imageUrl: "https://example.com/car.jpg",
-      isActive: true,
-      publishedAt: new Date(Date.now() - index * 1000),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-  });
-
-  return { mockListings: listings, mockCarModels: carModels };
+  };
 });
 
-vi.mock("../src/lib/prisma.js", () => {
-  function applyWhere(items: typeof mockListings, where: any) {
-    return items.filter((item) => {
-      if (where.isActive !== undefined && item.isActive !== where.isActive) return false;
-      if (where.price?.gte !== undefined && item.price < where.price.gte) return false;
-      if (where.price?.lte !== undefined && item.price > where.price.lte) return false;
-      if (where.productionYear?.gte !== undefined && item.productionYear < where.productionYear.gte) return false;
-      if (where.mileage?.lte !== undefined && item.mileage > where.mileage.lte) return false;
-      if (where.city && item.city !== where.city) return false;
-      if (where.transmission && item.transmission !== where.transmission) return false;
-      if (where.bodyStatus && item.bodyStatus !== where.bodyStatus) return false;
-      if (where.carModel?.brand && item.carModel.brand !== where.carModel.brand) return false;
-      if (where.carModel?.name && item.carModel.name !== where.carModel.name) return false;
-      return true;
-    });
-  }
+function applyWhere(items: typeof mockListings, where: any) {
+  return items.filter((item) => {
+    if (where.isActive !== undefined && item.isActive !== where.isActive) return false;
+    if (where.price?.gte !== undefined && item.price < where.price.gte) return false;
+    if (where.price?.lte !== undefined && item.price > where.price.lte) return false;
+    if (where.productionYear?.gte !== undefined && item.productionYear < where.productionYear.gte) return false;
+    if (where.mileage?.lte !== undefined && item.mileage > where.mileage.lte) return false;
+    if (where.city && item.city !== where.city) return false;
+    if (where.transmission && item.transmission !== where.transmission) return false;
+    if (where.bodyStatus && item.bodyStatus !== where.bodyStatus) return false;
+    if (where.carModel?.brand && item.carModel.brand !== where.carModel.brand) return false;
+    if (where.carModel?.name && item.carModel.name !== where.carModel.name) return false;
+    return true;
+  });
+}
 
-  function applyOrder(items: typeof mockListings, orderBy: any) {
-    const [[key, direction]] = Object.entries(orderBy ?? { publishedAt: "desc" });
-    return [...items].sort((a: any, b: any) => {
-      const left = a[key];
-      const right = b[key];
-      if (left === right) return 0;
-      const result = left > right ? 1 : -1;
-      return direction === "asc" ? result : -result;
-    });
-  }
+function applyOrder(items: typeof mockListings, orderBy: any) {
+  const [[key, direction]] = Object.entries(orderBy ?? { publishedAt: "desc" });
+  return [...items].sort((a: any, b: any) => {
+    const left = a[key];
+    const right = b[key];
+    if (left === right) return 0;
+    const result = left > right ? 1 : -1;
+    return direction === "asc" ? result : -result;
+  });
+}
 
-  return {
+const prismaModulePath = require.resolve("../src/lib/prisma.ts");
+(require.cache as any)[prismaModulePath] = {
+  id: prismaModulePath,
+  filename: prismaModulePath,
+  loaded: true,
+  exports: {
     prisma: {
       listing: {
         findMany: vi.fn(({ where = {}, orderBy, skip = 0, take = 20 } = {}) =>
@@ -93,10 +92,10 @@ vi.mock("../src/lib/prisma.js", () => {
         count: vi.fn(() => Promise.resolve(mockCarModels.length))
       }
     }
-  };
-});
+  }
+};
 
-import app from "../src/app.js";
+const app = require("../src/app.ts");
 
 describe("API", () => {
   beforeEach(() => {

@@ -1,16 +1,26 @@
-import type { Prisma } from "@prisma/client";
-import { prisma } from "../../lib/prisma.js";
-import type { listListingsSchema } from "./listings.schemas.js";
-import type { z } from "zod";
+const { prisma } = require("../../lib/prisma");
 
-type ListingQuery = z.infer<typeof listListingsSchema>;
+type ListingQuery = {
+  page: number;
+  limit: number;
+  minPrice?: bigint;
+  maxPrice?: bigint;
+  brand?: string;
+  model?: string;
+  city?: string;
+  transmission?: "MANUAL" | "AUTOMATIC";
+  bodyStatus?: "CLEAN" | "MINOR_PAINT" | "PAINTED" | "ACCIDENTED";
+  minYear?: number;
+  maxMileage?: number;
+  sort: "newest" | "price-asc" | "price-desc" | "mileage-asc" | "year-desc";
+};
 
 const listingInclude = {
   carModel: true
-} satisfies Prisma.ListingInclude;
+};
 
-export async function getListings(query: ListingQuery) {
-  const where: Prisma.ListingWhereInput = {
+async function getListings(query: ListingQuery) {
+  const where: any = {
     isActive: true,
     ...((query.minPrice || query.maxPrice) ? { price: { ...(query.minPrice ? { gte: query.minPrice } : {}), ...(query.maxPrice ? { lte: query.maxPrice } : {}) } } : {}),
     ...(query.minYear ? { productionYear: { gte: query.minYear } } : {}),
@@ -21,7 +31,7 @@ export async function getListings(query: ListingQuery) {
     ...((query.brand || query.model) ? { carModel: { ...(query.brand ? { brand: query.brand } : {}), ...(query.model ? { name: query.model } : {}) } } : {})
   };
 
-  const orderBy: Prisma.ListingOrderByWithRelationInput =
+  const orderBy: any =
     query.sort === "price-asc"
       ? { price: "asc" }
       : query.sort === "price-desc"
@@ -52,7 +62,7 @@ export async function getListings(query: ListingQuery) {
   };
 }
 
-export async function getListingBySlug(slug: string) {
+async function getListingBySlug(slug: string) {
   const listing = await prisma.listing.findFirst({
     where: { slug, isActive: true },
     include: listingInclude
@@ -61,21 +71,25 @@ export async function getListingBySlug(slug: string) {
   return listing ? serializeListing(listing) : null;
 }
 
-export async function getListingFilters() {
+async function getListingFilters() {
   const [brands, cities] = await Promise.all([
     prisma.carModel.findMany({ select: { brand: true }, distinct: ["brand"], orderBy: { brand: "asc" } }),
     prisma.listing.findMany({ select: { city: true }, distinct: ["city"], orderBy: { city: "asc" } })
   ]);
 
   return {
-    brands: brands.map((item) => item.brand),
-    cities: cities.map((item) => item.city)
+    brands: brands.map((item: any) => item.brand),
+    cities: cities.map((item: any) => item.city)
   };
 }
 
-function serializeListing<T extends Prisma.ListingGetPayload<{ include: typeof listingInclude }>>(listing: T) {
+function serializeListing<T extends { price: bigint }>(listing: T) {
   return {
     ...listing,
     price: listing.price.toString()
   };
 }
+
+exports.getListings = getListings;
+exports.getListingBySlug = getListingBySlug;
+exports.getListingFilters = getListingFilters;

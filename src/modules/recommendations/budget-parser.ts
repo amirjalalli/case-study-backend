@@ -30,16 +30,16 @@ const unitMultipliers: Record<string, number> = {
   "تومان": 1
 };
 
-export const budgetNotFoundMessage = "بودجه را در متن پیدا نکردم؛ مثلاً بنویس: با ۳ میلیارد چه ماشینی بخرم؟";
+const budgetNotFoundMessage = "بودجه را در متن پیدا نکردم؛ مثلاً بنویس: با ۳ میلیارد چه ماشینی بخرم؟";
 
-export class BudgetParseError extends Error {
+class BudgetParseError extends Error {
   constructor() {
     super(budgetNotFoundMessage);
     this.name = "BudgetParseError";
   }
 }
 
-export function parseBudgetFromText(text: string) {
+function parseBudgetFromText(text: string) {
   const normalized = normalizeBudgetText(text);
   const tokenPattern = /(\d+(?:\.\d+)?|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)\s*(میلیارد|میلیون|تومان)/g;
   let total = 0;
@@ -72,3 +72,7 @@ function normalizeBudgetText(text: string) {
 function parseNumericToken(token: string) {
   return wordNumbers[token] ?? Number(token);
 }
+
+exports.budgetNotFoundMessage = budgetNotFoundMessage;
+exports.BudgetParseError = BudgetParseError;
+exports.parseBudgetFromText = parseBudgetFromText;

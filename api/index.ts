@@ -1,3 +1,3 @@
-import app from "../src/app.js";
+const app = require("../src/app");
 
-export default app;
+module.exports = app;

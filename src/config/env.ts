@@ -1,5 +1,5 @@
-import dotenv from "dotenv";
-import { z } from "zod";
+const dotenv = require("dotenv");
+const { z } = require("zod");
 
 dotenv.config();
 
@@ -13,10 +13,10 @@ const envSchema = z.object({
 const parsedEnv = envSchema.parse(process.env);
 
 const frontendOrigins = parsedEnv.FRONTEND_URL.split(",")
-  .map((origin) => origin.trim())
+  .map((origin: string) => origin.trim())
   .filter(Boolean);
 
-const hasLocalhostOrigin = frontendOrigins.some((origin) => {
+const hasLocalhostOrigin = frontendOrigins.some((origin: string) => {
   try {
     const { hostname } = new URL(origin);
     return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
@@ -37,7 +37,9 @@ if (parsedEnv.NODE_ENV === "production" && hasLocalhostOrigin) {
   throw new Error("Local frontend origins are not allowed in production deployments.");
 }
 
-export const env = {
+const env = {
   ...parsedEnv,
   FRONTEND_ORIGINS: frontendOrigins
 };
+
+exports.env = env;

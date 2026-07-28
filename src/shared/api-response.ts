@@ -1,11 +1,9 @@
-import type { Response } from "express";
-
-export function ok<T>(res: Response, data: T, meta: Record<string, unknown> = {}) {
+function ok<T>(res: any, data: T, meta: Record<string, unknown> = {}) {
   return res.json({ success: true, data, meta });
 }
 
-export function fail(
-  res: Response,
+function fail(
+  res: any,
   status: number,
   code: string,
   message: string,
@@ -16,3 +14,6 @@ export function fail(
     error: { code, message, details }
   });
 }
+
+exports.ok = ok;
+exports.fail = fail;

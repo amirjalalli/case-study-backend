@@ -1,14 +1,33 @@
-import type { CarModel, Prisma } from "@prisma/client";
-import { prisma } from "../../lib/prisma.js";
-import { parseBudgetFromText } from "./budget-parser.js";
+const { prisma } = require("../../lib/prisma");
+const { parseBudgetFromText } = require("./budget-parser");
+type CarModel = {
+  id: string;
+  brand: string;
+  name: string;
+  reliabilityScore: number;
+  maintenanceScore: number;
+  resaleScore: number;
+  comfortScore: number;
+  performanceScore: number;
+  partsAvailabilityScore: number;
+  advantages: unknown;
+  disadvantages: unknown;
+};
 
 const listingInclude = {
   carModel: true
-} satisfies Prisma.ListingInclude;
+};
 
-type ListingWithModel = Prisma.ListingGetPayload<{ include: typeof listingInclude }>;
+type ListingWithModel = {
+  id: string;
+  carModelId: string;
+  carModel: CarModel;
+  price: bigint;
+  mileage: number;
+  [key: string]: unknown;
+};
 
-export function calculateRecommendationScore(carModel: Pick<CarModel, "reliabilityScore" | "maintenanceScore" | "resaleScore" | "comfortScore" | "performanceScore" | "partsAvailabilityScore">) {
+function calculateRecommendationScore(carModel: Pick<CarModel, "reliabilityScore" | "maintenanceScore" | "resaleScore" | "comfortScore" | "performanceScore" | "partsAvailabilityScore">) {
   const score =
     carModel.reliabilityScore * 0.25 +
     carModel.maintenanceScore * 0.25 +
@@ -20,7 +39,7 @@ export function calculateRecommendationScore(carModel: Pick<CarModel, "reliabili
   return Number(score.toFixed(1));
 }
 
-export async function getRecommendations(query: string) {
+async function getRecommendations(query: string) {
   const budget = parseBudgetFromText(query);
   const listings = await prisma.listing.findMany({
     where: {
@@ -133,7 +152,7 @@ function joinPersianList(items: string[]) {
   return `${items.slice(0, -1).join("، ")} و ${items[items.length - 1]}`;
 }
 
-function asStringArray(value: Prisma.JsonValue) {
+function asStringArray(value: unknown) {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
@@ -143,3 +162,6 @@ function serializeListing(listing: ListingWithModel) {
     price: listing.price.toString()
   };
 }
+
+exports.calculateRecommendationScore = calculateRecommendationScore;
+exports.getRecommendations = getRecommendations;
